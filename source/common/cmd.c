@@ -78,9 +78,9 @@ ftp_mode_string(mode_t mode, char *buf) {
   *buf = c;
 }
 
-/*
- * Open the data connection.
- */
+/* Open the data connection: connect out for PORT/EPRT, or accept on the
+ * passive socket for PASV/EPSV. Passive peers whose address differs from
+ * the control connection are dropped to block data-port hijacking. */
 int
 ftp_data_open(ftp_env_t *env) {
   struct sockaddr_in peer_addr;
@@ -246,6 +246,8 @@ ftp_abspath(ftp_env_t *env, char *abspath, const char *path) {
   }
 }
 
+/* Normalize a path in place: collapse repeated slashes, drop "." and
+ * resolve ".." by popping the last component (never above the root). */
 static void
 ftp_normpath(char *path) {
   size_t out = 0;
@@ -774,6 +776,9 @@ ftp_cmd_MDTM(ftp_env_t *env, const char *arg) {
   return ftp_active_printf(env, "213 %s\r\n", timebuf);
 }
 
+/* Convert a UTC broken-down time to epoch seconds without timegm(),
+ * using the days-from-civil algorithm with 400-year eras (March-based
+ * years, so Jan/Feb count toward the previous year). */
 static time_t
 ftp_timegm(const struct tm *tm) {
   int64_t y = tm->tm_year + 1900;
@@ -886,9 +891,6 @@ ftp_cmd_MFMT(ftp_env_t *env, const char *arg) {
   return ftp_active_printf(env, "213 Modify=%.14s; %s\r\n", timebuf, path);
 }
 
-/*
- * Modify the facts of a given path.
- */
 int
 ftp_cmd_MFF(ftp_env_t *env, const char *arg) {
   char pathbuf[PATH_MAX];
@@ -1102,6 +1104,9 @@ ftp_cmd_NOOP(ftp_env_t *env, const char *arg) {
   return ftp_active_printf(env, "200 NOOP OK\r\n");
 }
 
+/* Record the client data address for PORT/EPRT. Only the control peer's
+ * own IP is accepted (returns 1 otherwise) to prevent FTP bounce; any
+ * open data/passive sockets are closed first. */
 static int
 ftp_set_data_addr(ftp_env_t *env, uint32_t s_addr, uint16_t port) {
   struct sockaddr_in peer_addr;
@@ -1159,9 +1164,6 @@ ftp_cmd_PORT(ftp_env_t *env, const char *arg) {
   return ftp_active_printf(env, "200 PORT command successful.\r\n");
 }
 
-/*
- * Establish a data connection with client using an extended address.
- */
 int
 ftp_cmd_EPRT(ftp_env_t *env, const char *arg) {
   char buf[64];
@@ -1283,6 +1285,9 @@ ftp_cmd_RETR_fd(ftp_env_t *env, int fd, off_t off) {
   return ftp_active_printf(env, "226 Transfer completed\r\n");
 }
 
+/* Serve a SELF as a plain ELF: extract into an unnamed temp file, then
+ * stream that. A digest mismatch is only warned about in the 150 reply
+ * so partially valid files can still be downloaded. */
 static int
 ftp_cmd_RETR_self2elf(ftp_env_t *env, int fd, off_t off) {
   FILE *tmpf;
@@ -1420,9 +1425,6 @@ ftp_cmd_SIZE(ftp_env_t *env, const char *arg) {
   return ftp_active_printf(env, "213 %" PRIu64 "\r\n", st.st_size);
 }
 
-/*
- * Store recieved data in a given file.
- */
 int
 ftp_cmd_STOR(ftp_env_t *env, const char *arg) {
   off_t off = env->data_offset;

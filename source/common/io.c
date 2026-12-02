@@ -26,6 +26,9 @@ along with this program; see the file COPYING. If not, see
 
 #define MEM_HEADER 16
 
+/* mmap-backed allocator (usable where malloc is unsafe). A 16-byte header
+ * stores the mapping length so mem_free can munmap it, and keeps the
+ * returned pointer aligned. */
 void *
 mem_alloc(size_t n) {
   size_t len = n + MEM_HEADER;

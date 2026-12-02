@@ -30,6 +30,9 @@ static intptr_t KERNEL_ADDRESS_PAGER_TABLE = 0;
 static intptr_t KERNEL_ADDRESS_PAGER_OPS_VNODE = 0;
 static intptr_t KERNEL_ADDRESS_PAGER_OPS_SELF = 0;
 
+/* Map a SELF segment decrypted by the kernel: temporarily point the vnode
+ * pager slot at the SELF pager ops, mmap, then restore it immediately so
+ * that other file mappings keep using the normal vnode pager. */
 static void *
 mmap_self(void *addr, size_t len, int prot, int flags, int fd, off_t offset) {
   void *data;
@@ -58,6 +61,9 @@ mmap_self(void *addr, size_t len, int prot, int flags, int fd, off_t offset) {
   return data;
 }
 
+/* Map one SELF segment. The segment index goes in the upper 32 bits of
+ * the file offset; on firmware >= 9.00 the low bits must also carry the
+ * vaddr offset within a 2MB superpage. */
 void *
 self_map_segment(int fd, const Elf64_Phdr *phdr, size_t ind) {
   off_t offset = ind << 32;
@@ -72,9 +78,9 @@ self_map_segment(int fd, const Elf64_Phdr *phdr, size_t ind) {
                    MAP_PRIVATE | MAP_ALIGNED(phdr->p_align), fd, offset);
 }
 
-/*
- * Resolve kernel ponters that we need.
- */
+/* Locate the kernel pager table for the running firmware (hardcoded
+ * offsets from the data base) and save the vnode and SELF pager ops
+ * pointers, found at slots 2 and 7. Unknown firmware leaves them unset. */
 static void __attribute__((constructor))
 self_prospero_constructor(void) {
   switch(kernel_get_fw_version() >> 16) {

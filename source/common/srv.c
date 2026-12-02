@@ -15,6 +15,9 @@ You should have received a copy of the GNU General Public License
 along with this program; see the file COPYING. If not, see
 <http://www.gnu.org/licenses/>.  */
 
+#include <fcntl.h>
+#include <poll.h>
+#include <time.h>
 #include <sys/types.h>
 #include <sys/socket.h>
 
@@ -72,6 +75,9 @@ static ftp_command_t commands[] = {
 
 static int nb_ftp_commands = (sizeof(commands) / sizeof(ftp_command_t));
 
+/* Read one command line byte by byte (no buffering, so later data stays on
+ * the socket). Drops CR, truncates overflow but keeps consuming until LF,
+ * and returns 1 for an overlong line, -1 on EOF/error. */
 static int
 ftp_readline(int fd, char *buf, size_t size) {
   size_t position = 0;
@@ -106,6 +112,8 @@ ftp_readline(int fd, char *buf, size_t size) {
   }
 }
 
+/* Strip leading telnet IAC sequences some clients send before a command.
+ * WILL/WONT/DO/DONT (251-254) carry an option byte, others are 2 bytes. */
 static char *
 ftp_skip_telnet(char *line) {
   while((uint8_t)line[0] == 0xFF && line[1]) {
@@ -159,9 +167,6 @@ ftp_greet(ftp_env_t *env) {
   return 0;
 }
 
-/*
- * Entry point for new FTP connections.
- */
 static void *
 ftp_thread(void *args) {
   ftp_env_t env;
@@ -243,6 +248,28 @@ ftp_thread(void *args) {
   return NULL;
 }
 
+/* Detect a suspend/resume cycle: CLOCK_MONOTONIC stops while suspended
+ * but wall time does not, so a jump in their difference marks a resume
+ * after which the listening socket must be recreated. */
+static int
+resumed_from_suspend(void) {
+  static time_t last_offset;
+  static int known;
+  struct timespec mono;
+  time_t offset;
+  int resumed;
+
+  if(clock_gettime(CLOCK_MONOTONIC, &mono)) {
+    return 0;
+  }
+  offset = time(0) - mono.tv_sec;
+  resumed = known && offset - last_offset > 5;
+  last_offset = offset;
+  known = 1;
+
+  return resumed;
+}
+
 int
 ftp_serve(uint16_t port, int notify_user) {
   struct sockaddr_in server_addr;
@@ -273,9 +300,6 @@ ftp_serve(uint16_t port, int notify_user) {
     return -1;
   }
 
-  /*
-   * Enumerate all AF_INET IPs
-   */
   for(struct ifaddrs *ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next) {
     if(ifa->ifa_addr == NULL) {
       continue;
@@ -338,16 +362,42 @@ ftp_serve(uint16_t port, int notify_user) {
     return -1;
   }
 
+  fcntl(srvfd, F_SETFL, fcntl(srvfd, F_GETFL, 0) | O_NONBLOCK);
+
+  int stale = 0;
+
   while(1) {
+    struct pollfd pfd = { .fd = srvfd, .events = POLLIN };
+    int ready = poll(&pfd, 1, 1000);
+
+    if(!ready) {
+      stale = 0;
+    }
+    if(resumed_from_suspend()) {
+      LOG_PUTS("the system resumed, opening a new listener");
+      break;
+    }
+    if(ready > 0 && (pfd.revents & (POLLERR | POLLHUP | POLLNVAL))) {
+      LOG_PUTS("the listener was lost, opening a new one");
+      break;
+    }
+
     addr_len = sizeof(client_addr);
     if((connfd = accept(srvfd, (struct sockaddr *)&client_addr, &addr_len))
        < 0) {
-      if(errno == EINTR || errno == ECONNABORTED) {
+      if(errno == EINTR || errno == ECONNABORTED || errno == EAGAIN
+         || errno == EWOULDBLOCK) {
+        if(ready != 0 && ++stale >= 5) {
+          LOG_PUTS("the listener went stale, opening a new one");
+          break;
+        }
         continue;
       }
       LOG_PERROR("accept");
       break;
     }
+    stale = 0;
+    fcntl(connfd, F_SETFL, fcntl(connfd, F_GETFL, 0) & ~O_NONBLOCK);
 
     if(!pthread_create(&trd, NULL, ftp_thread, (void *)(long)connfd)) {
       pthread_detach(trd);

@@ -32,6 +32,9 @@ along with this program; see the file COPYING. If not, see
 
 static pthread_mutex_t g_mutex = PTHREAD_MUTEX_INITIALIZER;
 
+/* Let the kernel decrypt/decompress a SELF segment by mapping it, then
+ * write it to the ELF. The mapping is mlock()ed so it is fully populated,
+ * and the global mutex serializes the temporary kernel pager swap. */
 static int
 decrypt_segment(int self_fd, int elf_fd, const Elf64_Phdr *phdr, size_t ind) {
   uint8_t *data = MAP_FAILED;
@@ -125,6 +128,9 @@ zeropad(int fd, off_t off, off_t len) {
   return 0;
 }
 
+/* Compute the size of the ELF embedded in a SELF: skip the SELF header
+ * and entry table, then take the furthest p_offset + p_filesz over all
+ * program headers. Returns 0 if the file is not a valid SELF. */
 static size_t
 self_get_elfsize_fd(int fd) {
   self_head_t head;
@@ -186,6 +192,10 @@ self_get_elfsize(const char *path) {
   return size;
 }
 
+/* Rebuild an ELF from a SELF: copy the ELF header and phdrs, then per
+ * segment either copy raw data or have the kernel decrypt it. The result
+ * is checked against the digest in the SELF ext info; a mismatch yields
+ * EBADMSG while still leaving the ELF written. */
 int
 self_extract_elf(int self_fd, int elf_fd) {
   uint8_t hash[SHA256_BLOCK_SIZE];
