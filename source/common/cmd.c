@@ -85,7 +85,7 @@ int
 ftp_data_open(ftp_env_t *env) {
   struct sockaddr_in peer_addr;
   struct sockaddr_in data_addr;
-  socklen_t addr_len;
+  socklen_t addr_len = sizeof(data_addr);
   struct pollfd pfd;
   int opt;
   int ret;
