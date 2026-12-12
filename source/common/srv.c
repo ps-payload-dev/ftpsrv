@@ -181,7 +181,7 @@ ftp_thread(void *args) {
 
   env.type = 'I';
   env.data_offset = 0;
-  env.self2elf = 1;
+  env.self2elf = 0;
   env.readbuf = NULL;
   env.linebuf = NULL;
   env.mlst_facts = FTP_FACT_ALL;
