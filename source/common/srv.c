@@ -289,7 +289,7 @@ ftp_serve(uint16_t port, int notify_user) {
   puts("||  _| | |_  | |_) | \\__ \\ | |     \\ V /   _  |  __/ | | |  _||");
   puts("||_|    \\__| | .__/  |___/ |_|      \\_/   (_)  \\___| |_| |_|  |");
   puts("|            |_|                                              |");
-  printf("| %-16s  https://github.com/ps5-payload-dev/ftpsrv |\n",
+  printf("| %-13s  https://github.com/ps-payload-dev/ftpsrv-nxg |\n",
          VERSION_TAG);
   puts("'-------------------------------------------------------------'");
   puts("");
