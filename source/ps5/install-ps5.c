@@ -40,7 +40,7 @@ int sceAppInstUtilInitialize(void);
 int sceAppInstUtilAppInstallAll(void *);
 int sceAppInstUtilAppUnInstall(const char *);
 
-INCASSET(payload, "build/ps5/ftpsrv-ps5.elf");
+INCASSET(payload, "build/ps5/ftpsrv_nxg-ps5.elf");
 INCASSET(param, "assets/param.json");
 INCASSET(icon0, "assets/icon0.png");
 INCASSET(websrv, "assets/websrv.html");

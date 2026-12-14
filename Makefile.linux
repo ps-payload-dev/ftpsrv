@@ -1,6 +1,6 @@
 PLATFORM := linux
 CC ?= cc
-PAYLOAD := build/linux/ftpsrv-posix.elf
+PAYLOAD := build/linux/ftpsrv_nxg-posix.elf
 TARGETS := $(PAYLOAD)
 VERSION_TAG := $(shell git describe --abbrev=6 --dirty --always --tags)
 CFLAGS := -Wall -Werror -Iheaders -DVERSION_TAG=\"$(VERSION_TAG)\"

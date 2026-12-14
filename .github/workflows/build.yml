@@ -49,18 +49,18 @@ jobs:
       - name: Upload PS4 build
         uses: actions/upload-artifact@v4
         with:
-          name: ftpsrv-ps4
+          name: ftpsrv_nxg-ps4
           path: |
-            build/ps4/ftpsrv-ps4.elf
-            build/ps4/ftpsrv-ps4.bin
-            build/ps4/ftpsrv-ps4-install.elf
+            build/ps4/ftpsrv_nxg-ps4.elf
+            build/ps4/ftpsrv_nxg-ps4.bin
+            build/ps4/ftpsrv_nxg-ps4-install.elf
           if-no-files-found: error
 
       - name: Upload PS5 build
         uses: actions/upload-artifact@v4
         with:
-          name: ftpsrv-ps5
+          name: ftpsrv_nxg-ps5
           path: |
-            build/ps5/ftpsrv-ps5.elf
-            build/ps5/ftpsrv-ps5-install.elf
+            build/ps5/ftpsrv_nxg-ps5.elf
+            build/ps5/ftpsrv_nxg-ps5-install.elf
           if-no-files-found: error

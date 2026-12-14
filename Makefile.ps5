@@ -7,8 +7,8 @@ $(error PS5_PAYLOAD_SDK is undefined)
 endif
 include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 
-PAYLOAD := build/ps5/ftpsrv-ps5.elf
-INSTALLER := build/ps5/ftpsrv-ps5-install.elf
+PAYLOAD := build/ps5/ftpsrv_nxg-ps5.elf
+INSTALLER := build/ps5/ftpsrv_nxg-ps5-install.elf
 TARGETS := $(PAYLOAD) $(INSTALLER)
 VERSION_TAG := $(shell git describe --abbrev=6 --dirty --always --tags)
 TITLE_ID := BREW10001

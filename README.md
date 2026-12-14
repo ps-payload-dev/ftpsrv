@@ -1,4 +1,4 @@
-# ftpsrv
+# ftpsrv-nxg
 
 This is a simple FTP server that can be executed on a PS4 or PS5 that has been
 jailbroken and is running an ELF loader. The FTP server accepts connections on
@@ -33,8 +33,8 @@ export PS4_PAYLOAD_SDK=/opt/ps-payload-sdk/ps4
 make PLATFORM=ps4
 ```
 
-The build writes `build/ps4/ftpsrv-ps4.elf` and
-`build/ps4/ftpsrv-ps4-install.elf`.
+The build writes `build/ps4/ftpsrv_nxg-ps4.elf` and
+`build/ps4/ftpsrv_nxg-ps4-install.elf`.
 
 ## Building for the PS5
 
@@ -46,8 +46,8 @@ export PS5_PAYLOAD_SDK=/opt/ps-payload-sdk/ps5
 make PLATFORM=ps5
 ```
 
-The build writes `build/ps5/ftpsrv-ps5.elf` and
-`build/ps5/ftpsrv-ps5-install.elf`.
+The build writes `build/ps5/ftpsrv_nxg-ps5.elf` and
+`build/ps5/ftpsrv_nxg-ps5-install.elf`.
 
 ## Building for GNU/Linux systems
 
@@ -60,7 +60,7 @@ make PLATFORM=linux
 
 Object files are placed under `build/<platform>/objects/`. One GitHub Actions
 workflow builds both consoles with the [payload SDK][sdk] and uploads separate
-`ftpsrv-ps4` and `ftpsrv-ps5` artifacts.
+`ftpsrv_nxg-ps4` and `ftpsrv_nxg-ps5` artifacts.
 
 ## Running
 
@@ -70,10 +70,10 @@ port (9021 by default). For PS5:
 ```console
 PS5_HOST=ps5
 PS5_PORT=9021
-nc -q0 "$PS5_HOST" "$PS5_PORT" < build/ps5/ftpsrv-ps5.elf
+nc -q0 "$PS5_HOST" "$PS5_PORT" < build/ps5/ftpsrv_nxg-ps5.elf
 ```
 
-For PS4, use `build/ps4/ftpsrv-ps4.elf`. Once the server is running, connect an
+For PS4, use `build/ps4/ftpsrv_nxg-ps4.elf`. Once the server is running, connect an
 FTP client to port 2121:
 
 ```console
@@ -84,13 +84,13 @@ curl ftp://ps5:2121/
 
 ftpsrv can be installed to disk and then launched from the standard Sony shell
 UI assuming [websrv][websrv] is running. To perform the install, deploy the
-install payload (`ftpsrv-ps4-install.elf` on PS4, `ftpsrv-ps5-install.elf` on
+install payload (`ftpsrv_nxg-ps4-install.elf` on PS4, `ftpsrv_nxg-ps5-install.elf` on
 PS5) to an ELF loader, e.g., on PS5:
 
 ```console
 PS5_HOST=ps5
 PS5_PORT=9021
-nc -q0 "$PS5_HOST" "$PS5_PORT" < build/ps5/ftpsrv-ps5-install.elf
+nc -q0 "$PS5_HOST" "$PS5_PORT" < build/ps5/ftpsrv_nxg-ps5-install.elf
 ```
 
 If the install is successful, a new item appears in the Sony shell UI that can
@@ -116,6 +116,6 @@ allow us to discuss the solution properly before you commit time and effort.
 ftpsrv is licensed under the GPLv3+.
 
 [sdk]: https://github.com/ps-payload-dev/sdk
-[websrv]: https://github.com/ps-payload-dev/websrv
-[issues]: https://github.com/ps-payload-dev/ftpsrv/issues/new
+[websrv]: https://github.com/ps-payload-dev/websrv-nxg
+[issues]: https://github.com/ps-payload-dev/ftpsrv-nxg/issues/new
 [upstream]: https://github.com/ps5-payload-dev/ftpsrv

@@ -8,8 +8,8 @@ $(error PS4_PAYLOAD_SDK is undefined)
 endif
 include $(PS4_PAYLOAD_SDK)/toolchain/orbis.mk
 
-PAYLOAD := build/ps4/ftpsrv-ps4.elf
-INSTALLER := build/ps4/ftpsrv-ps4-install.elf
+PAYLOAD := build/ps4/ftpsrv_nxg-ps4.elf
+INSTALLER := build/ps4/ftpsrv_nxg-ps4-install.elf
 TARGETS := $(PAYLOAD) $(INSTALLER)
 VERSION_TAG := $(shell git describe --abbrev=6 --dirty --always --tags)
 TITLE_ID := BREW10001
