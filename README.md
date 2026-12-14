@@ -115,7 +115,7 @@ allow us to discuss the solution properly before you commit time and effort.
 
 ftpsrv is licensed under the GPLv3+.
 
-[sdk]: https://github.com/ps-payload-dev/sdk
+[sdk]: https://github.com/ps-payload-dev/sdk-nxg
 [websrv]: https://github.com/ps-payload-dev/websrv-nxg
 [issues]: https://github.com/ps-payload-dev/ftpsrv-nxg/issues/new
 [upstream]: https://github.com/ps5-payload-dev/ftpsrv
